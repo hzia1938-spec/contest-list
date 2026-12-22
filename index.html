@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Contest list</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c4001a'/%3E%3Cpath d='M8 16h16' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #15181e;
+    --quiet: #565d6b;
+    --line: #dde1e7;
+    --link: #0b4fc4;
+    --stop: #c4001a;
+    --stop-wash: #fff4f4;
+    --go: #0a6b35;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 24px 56px; }
+  h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.15; letter-spacing: -0.015em; }
+  .rule { margin: 0; max-width: 68ch; }
+  .rule strong { color: var(--stop); }
+  .status { margin: 10px 0 0; color: var(--quiet); font-size: 14px; }
+  .status.failed {
+    margin-top: 18px; padding: 14px 16px; max-width: 68ch;
+    border-left: 4px solid var(--stop); background: var(--stop-wash);
+    color: var(--ink); font-size: 16px;
+  }
+  section { margin-top: 40px; }
+  h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; }
+  .note { margin: 4px 0 14px; max-width: 80ch; color: var(--quiet); font-size: 14px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 0 10px 8px; border-bottom: 2px solid var(--ink);
+    color: var(--quiet); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap;
+  }
+  td { padding: 14px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th.num, td.num { text-align: right; }
+  td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .title { font-size: 17px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  a.title { color: var(--link); text-decoration: none; }
+  a.title:hover { text-decoration: underline; }
+  a.title:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+  .id, .original { display: block; color: var(--quiet); font-size: 13px; }
+  .prize { font-size: 17px; font-weight: 700; }
+  .yes { color: var(--go); font-weight: 600; white-space: nowrap; }
+  .no { color: var(--stop); font-weight: 600; white-space: nowrap; }
+
+  #blocked tbody tr { background: var(--stop-wash); }
+  #blocked .title { font-weight: 500; }
+  .tag {
+    display: block; width: fit-content; max-width: 100%; margin-bottom: 7px; padding: 3px 9px; border-radius: 3px;
+    background: var(--stop); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.4; letter-spacing: 0.01em;
+  }
+  footer { margin-top: 44px; color: var(--quiet); font-size: 13px; max-width: 68ch; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 24px 16px 40px; }
+    h1 { font-size: 27px; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody { display: block; }
+    tbody { border-top: 2px solid var(--ink); }
+    tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    #blocked tr { padding: 14px 12px; }
+    td { padding: 0; border: 0; font-size: 14px; }
+    td:first-child, td:nth-child(2) { flex: 0 0 100%; }
+    td.num { text-align: left; }
+    .original { display: inline; margin-left: 5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Contest list</h1>
+    <p class="rule">Never enter a contest that has a red <strong>DO NOT PARTICIPATE</strong> tag. A contest gets the tag when its prize is under ₹1000, or when it is not guaranteed.</p>
+    <p class="status" id="status" role="status">Loading the live contest list…</p>
+    <noscript><p class="status failed">This page needs JavaScript to load the contests. An empty page does not mean there are no contests.</p></noscript>
+  </header>
+
+  <main id="lists" hidden>
+    <section id="open">
+      <h2></h2>
+      <p class="note">Newest first. Each one is guaranteed and has a prize of ₹1000 or more. This page does not check whether a winner has already been chosen, so look for that on the contest page.</p>
+      <table>
+        <thead><tr><th scope="col">Contest</th><th scope="col" class="num">Prize</th><th scope="col">Guaranteed</th><th scope="col" class="num">Entries</th><th scope="col" class="num">Time left</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section id="blocked">
+      <h2></h2>
+      <p class="note">Newest first. The reason is on each red tag.</p>
+      <table>
+        <thead><tr><th scope="col">Contest</th><th scope="col" class="num">Prize</th><th scope="col">Guaranteed</th><th scope="col" class="num">Entries</th><th scope="col" class="num">Time left</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>Prizes in other currencies are converted to Indian rupees with Freelancer.com's own exchange rates. The contests come from Freelancer.com's public list. This page is not run by Freelancer.com.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // Change this number to move the limit. A prize of exactly this amount is allowed.
+  const MIN_PRIZE_INR = 1000;
+  const REFRESH_MS = 5 * 60 * 1000;
+
+  const SITE = 'https://www.freelancer.com/';
+  const API = SITE + 'api/';
+  const PAGE_SIZE = 50;
+
+  const statusLine = document.getElementById('status');
+  const lists = document.getElementById('lists');
+  let current = null;   // the last list that loaded completely
+  let loading = false;
+
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const clock = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  async function getResult(path) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch(API + path, { credentials: 'omit', cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const body = await response.json();
+        if (body.status !== 'success') throw new Error(body.message || 'unexpected answer');
+        return body.result;
+      } catch (error) {
+        if (attempt === 3) throw error;
+        await pause(700 * attempt);
+      }
+    }
+  }
+
+  const contestPage = offset => getResult(
+    `contests/0.1/contests/active/?limit=${PAGE_SIZE}&offset=${offset}` +
+    '&entry_counts=true&sort_field=time_updated&compact=true'
+  );
+
+  async function fetchContests() {
+    const [money, first] = await Promise.all([
+      getResult('projects/0.1/currencies?compact=true'),
+      contestPage(0),
+    ]);
+    const rates = Object.fromEntries(money.currencies.map(c => [c.code, c.exchange_rate]));
+    if (!(rates.INR > 0)) throw new Error('no rupee exchange rate');
+
+    const offsets = [];
+    for (let at = PAGE_SIZE; at < first.total_count; at += PAGE_SIZE) offsets.push(at);
+    const pages = [first, ...await Promise.all(offsets.map(contestPage))];
+
+    // Contests can move between pages while loading, so keep one copy of each.
+    const byId = new Map();
+    for (const page of pages) for (const contest of page.contests) byId.set(contest.id, contest);
+    const contests = [...byId.values()]
+      .map(contest => check(contest, rates))
+      .sort((a, b) => b.posted - a.posted);
+    return { contests, hidden: Math.max(0, first.total_count - contests.length), loadedAt: Date.now() };
+  }
+
+  function check(contest, rates) {
+    const code = contest.currency.code;
+    // Rupee prizes are used as they are, so an exact ₹1000 prize never drops below the limit.
+    const inr = code === 'INR'
+      ? contest.prize
+      : contest.prize * (rates[code] || contest.currency.exchange_rate) / rates.INR;
+    const guaranteed = contest.type === 'guaranteed';
+
+    const reasons = [];
+    if (!Number.isFinite(inr)) reasons.push('prize could not be checked');
+    else if (inr < MIN_PRIZE_INR) reasons.push(`under ₹${MIN_PRIZE_INR}`);
+    if (!guaranteed) reasons.push('not guaranteed');
+
+    return {
+      id: contest.id,
+      title: (contest.title || '').trim() || `Contest ${contest.id}`,
+      url: contestUrl(contest),
+      inr, guaranteed, reasons,
+      converted: code !== 'INR',
+      original: `${contest.currency.sign}${contest.prize.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${code}`,
+      entries: contest.entry_count,
+      posted: contest.time_submitted * 1000,
+      ends: contest.time_ended * 1000,
+    };
+  }
+
+  function contestUrl(contest) {
+    const url = new URL(contest.seo_url_new || contest.seo_url || `contest/${contest.id}`, SITE);
+    return url.origin + '/' === SITE ? url.href : `${SITE}contest/${contest.id}`;
+  }
+
+  function timeLeft(ends) {
+    const minutes = Math.floor((ends - Date.now()) / 60000);
+    if (!Number.isFinite(minutes)) return 'Closing time not shown';
+    if (minutes < 1) return 'Closing now';
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor(minutes % 1440 / 60);
+    if (days) return `${days} ${days === 1 ? 'day' : 'days'}${hours ? ` ${hours} h` : ''} left`;
+    if (hours) return `${hours} h ${minutes % 60} min left`;
+    return `${minutes} min left`;
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function row(contest) {
+    const tr = el('tr');
+    tr.dataset.contest = contest.id;
+
+    const name = el('td');
+    if (contest.reasons.length) {
+      name.append(el('strong', 'tag', `DO NOT PARTICIPATE – ${contest.reasons.join(', ')}`));
+      name.append(el('span', 'title', contest.title));
+    } else {
+      const link = el('a', 'title', contest.title);
+      link.href = contest.url;
+      name.append(link);
+    }
+    name.append(el('span', 'id', `Contest ${contest.id}`));
+
+    const prize = el('td', 'num');
+    // Round converted prizes down, so ₹999.60 never shows as ₹1,000 beside an "under ₹1000" tag.
+    const rupees = Number.isFinite(contest.inr)
+      ? `${contest.converted ? '≈ ' : ''}₹${Math.floor(contest.inr).toLocaleString('en-IN')}`
+      : 'Unknown';
+    prize.append(el('span', 'prize', rupees));
+    if (contest.converted) prize.append(' ', el('span', 'original', contest.original));
+
+    const guarantee = el('td');
+    guarantee.append(contest.guaranteed ? el('span', 'yes', 'Guaranteed') : el('span', 'no', 'Not guaranteed'));
+
+    const entries = el('td', 'num', `${contest.entries} ${contest.entries === 1 ? 'entry' : 'entries'}`);
+
+    const ends = el('td', 'num');
+    const time = el('time', '', timeLeft(contest.ends));
+    if (Number.isFinite(contest.ends)) time.dateTime = new Date(contest.ends).toISOString();
+    ends.append(time);
+
+    tr.append(name, prize, guarantee, entries, ends);
+    return tr;
+  }
+
+  function fill(id, heading, contests) {
+    const section = document.getElementById(id);
+    section.querySelector('h2').textContent = `${heading} (${contests.length})`;
+    section.querySelector('tbody').replaceChildren(...contests.map(row));
+    section.querySelector('table').hidden = contests.length === 0;
+  }
+
+  function show() {
+    fill('open', 'Passes both checks', current.contests.filter(c => !c.reasons.length));
+    fill('blocked', 'Do not participate', current.contests.filter(c => c.reasons.length));
+    lists.hidden = false;
+  }
+
+  function report(text, failed) {
+    statusLine.textContent = text;
+    statusLine.classList.toggle('failed', Boolean(failed));
+  }
+
+  async function refresh() {
+    if (loading) return;
+    loading = true;
+    try {
+      current = await fetchContests();
+      show();
+      const hidden = current.hidden === 0 ? ''
+        : current.hidden === 1 ? ' 1 more contest is only shown to signed-in members, so it is not listed here.'
+        : ` ${current.hidden} more contests are only shown to signed-in members, so they are not listed here.`;
+      report(`Live list, updated at ${clock(current.loadedAt)}.${hidden}`);
+    } catch (error) {
+      if (current) {
+        show();
+        report(`Could not refresh the list. These contests are from ${clock(current.loadedAt)}, so check each one on Freelancer.com. Reload the page to try again.`, true);
+      } else {
+        report('The contest list did not load. This does not mean there are no contests. Reload the page to try again.', true);
+      }
+      console.error('Contest list:', error);
+    } finally {
+      loading = false;
+    }
+  }
+
+  function tick() {
+    if (!current || Date.now() - current.loadedAt >= REFRESH_MS) {
+      refresh();
+      return;
+    }
+    // Between refreshes only the "time left" text changes. The rows stay in place, so a click never lands on a replaced link.
+    for (const time of lists.querySelectorAll('time')) time.textContent = timeLeft(Date.parse(time.dateTime));
+  }
+
+  refresh();
+  setInterval(tick, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+})();
+</script>
+</body>
+</html>
