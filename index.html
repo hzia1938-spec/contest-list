@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<!-- This page may only load data from Freelancer.com, so an access token cannot be posted to any other site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://www.freelancer.com; base-uri 'none'; form-action 'none'">
 <title>Contest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c4001a'/%3E%3Cpath d='M8 16h16' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E">
 <style>
@@ -11,33 +13,65 @@
     --ink: #15181e;
     --quiet: #565d6b;
     --line: #dde1e7;
+    --edge: #868e9c;
     --link: #0b4fc4;
     --stop: #c4001a;
     --stop-wash: #fff4f4;
     --go: #0a6b35;
+    --own: #e4edfd;
+    --other: #f1f3f6;
+    --bar: 54px;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     background: #fff;
     color: var(--ink);
     font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   }
+  a { color: var(--link); }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 3px; }
+  h1:focus, h2:focus { outline: none; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 24px 56px; }
   h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.15; letter-spacing: -0.015em; }
-  .rule { margin: 0; max-width: 68ch; }
-  .rule strong { color: var(--stop); }
-  .status { margin: 10px 0 0; color: var(--quiet); font-size: 14px; }
-  .status.failed {
+  h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; }
+  .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .button {
+    display: inline-block; padding: 10px 18px; border: 0; border-radius: 4px;
+    background: var(--link); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .button:hover { background: #083d99; }
+  .button:disabled { opacity: 0.6; cursor: default; }
+  .plain { padding: 4px 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+
+  .bar { height: var(--bar); border-bottom: 1px solid var(--line); }
+  .bar-in { display: flex; justify-content: space-between; gap: 16px; height: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .bar nav { display: flex; gap: 24px; }
+  .bar nav a {
+    display: flex; align-items: center; gap: 7px; padding-top: 3px; border-bottom: 3px solid transparent;
+    color: var(--quiet); font-weight: 600; text-decoration: none;
+  }
+  .bar nav a:hover { color: var(--ink); }
+  .bar nav a[aria-current] { border-color: var(--ink); color: var(--ink); }
+  .account { display: flex; align-items: center; gap: 14px; margin: 0; white-space: nowrap; }
+  .badge { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--link); color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
+
+  .status { margin: 10px 0 0; max-width: 80ch; color: var(--quiet); font-size: 14px; }
+  .notice, .status.failed {
     margin-top: 18px; padding: 14px 16px; max-width: 68ch;
     border-left: 4px solid var(--stop); background: var(--stop-wash);
     color: var(--ink); font-size: 16px;
   }
-  section { margin-top: 40px; }
-  h2 { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; }
-  .note { margin: 4px 0 14px; max-width: 80ch; color: var(--quiet); font-size: 14px; }
+  .notice { max-width: 1032px; margin: 18px auto 0; }
 
+  /* Contests */
+  .rule { margin: 0; max-width: 68ch; }
+  .rule strong { color: var(--stop); }
+  #contests-view section { margin-top: 40px; }
+  .note { margin: 4px 0 14px; max-width: 80ch; color: var(--quiet); font-size: 14px; }
   table { width: 100%; border-collapse: collapse; }
   th {
     padding: 0 10px 8px; border-bottom: 2px solid var(--ink);
@@ -47,14 +81,13 @@
   th.num, td.num { text-align: right; }
   td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .title { font-size: 17px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
-  a.title { color: var(--link); text-decoration: none; }
+  a.title { text-decoration: none; }
   a.title:hover { text-decoration: underline; }
-  a.title:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
-  .id, .original { display: block; color: var(--quiet); font-size: 13px; }
+  .id, .original, .entered { display: block; color: var(--quiet); font-size: 13px; }
+  .entered { color: var(--ink); font-weight: 600; }
   .prize { font-size: 17px; font-weight: 700; }
   .yes { color: var(--go); font-weight: 600; white-space: nowrap; }
   .no { color: var(--stop); font-weight: 600; white-space: nowrap; }
-
   #blocked tbody tr { background: var(--stop-wash); }
   #blocked .title { font-weight: 500; }
   .tag {
@@ -63,9 +96,85 @@
   }
   footer { margin-top: 44px; color: var(--quiet); font-size: 13px; max-width: 68ch; }
 
+  /* Sign in */
+  .lead { margin: 0 0 22px; max-width: 64ch; }
+  .steps { margin: 0 0 26px; padding-left: 22px; max-width: 64ch; }
+  .steps li { margin-bottom: 10px; padding-left: 4px; }
+  .token-form { max-width: 560px; margin-bottom: 40px; }
+  .token-form label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .field { display: flex; gap: 10px; }
+  .field input, .composer textarea {
+    flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 4px;
+    background: #fff; color: inherit; font: inherit;
+  }
+  .token-form p { margin: 10px 0 0; }
+  .error { color: var(--stop); font-weight: 600; }
+  .error:empty { display: none; }
+  .facts { margin: 10px 0 0; padding-left: 22px; max-width: 64ch; }
+  .facts li { margin-bottom: 8px; padding-left: 4px; }
+
+  /* Messages */
+  .inbox {
+    display: grid; grid-template-columns: 340px minmax(0, 1fr);
+    height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); max-width: 1080px; margin: 0 auto;
+  }
+  .chats { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .chats h1 { padding: 18px 16px 12px 24px; margin: 0; font-size: 24px; }
+  .chats ul { position: relative; flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+  .trouble { margin: 0; padding: 10px 24px; color: var(--quiet); font-size: 14px; }
+  .trouble:empty { display: none; }
+  .trouble.failed { background: var(--stop-wash); color: var(--ink); }
+  .chat {
+    display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 16px 13px 24px;
+    border-top: 1px solid var(--line); color: inherit; font-size: 14px; text-decoration: none;
+  }
+  .chat:hover { background: #f8f9fb; }
+  .chat[aria-current] { background: var(--own); }
+  .chat:focus-visible { outline-offset: -3px; }
+  .face {
+    display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--line); font-size: 16px; font-weight: 600;
+  }
+  .words > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name { font-size: 16px; font-weight: 600; }
+  .subject { color: var(--quiet); }
+  .last { margin-top: 2px; }
+  .unread .last { font-weight: 600; }
+  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; color: var(--quiet); font-size: 13px; }
+  #more-chats { margin: 10px 24px 14px; text-align: left; }
+
+  .talk { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .empty { margin: auto; padding: 24px; color: var(--quiet); }
+  .talk-open { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .talk-head { padding: 16px 24px 13px; border-bottom: 1px solid var(--line); }
+  .talk-head h2 { overflow-wrap: anywhere; }
+  .talk-head h2 span { color: var(--quiet); font-size: 14px; font-weight: 400; letter-spacing: 0; }
+  .talk-head p { margin: 3px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+  .back { display: none; margin-bottom: 8px; font-size: 14px; }
+  .log { position: relative; flex: 1; min-height: 0; padding: 8px 24px 14px; overflow-y: auto; }
+  .log ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .day { align-self: center; margin: 16px 0 10px; color: var(--quiet); font-size: 13px; }
+  .message { align-self: flex-start; max-width: min(80%, 62ch); margin-bottom: 10px; }
+  .message.own { align-self: flex-end; }
+  .sender { display: block; margin: 0 0 2px 4px; color: var(--quiet); font-size: 13px; }
+  .bubble { width: fit-content; padding: 9px 13px; border-radius: 12px; background: var(--other); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .own .bubble { margin-left: auto; background: var(--own); }
+  .bubble .plain { display: block; text-align: left; overflow-wrap: anywhere; }
+  .when { display: block; margin: 3px 4px 0; color: var(--quiet); font-size: 12px; }
+  .own .when { text-align: right; }
+  .composer { padding: 12px 24px 14px; border-top: 1px solid var(--line); }
+  .composer textarea { max-height: 190px; resize: none; field-sizing: content; }
+  .composer .button { align-self: flex-end; }
+  .composer p { margin: 7px 0 0; font-size: 13px; }
+  .hint { color: var(--quiet); }
+
   @media (max-width: 720px) {
     .wrap { padding: 24px 16px 40px; }
     h1 { font-size: 27px; }
+    .bar-in { padding: 0 16px; }
+    .bar nav { gap: 18px; }
+    .notice { margin: 16px 16px 0; }
+
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     table, tbody { display: block; }
     tbody { border-top: 2px solid var(--ink); }
@@ -75,19 +184,42 @@
     td:first-child, td:nth-child(2) { flex: 0 0 100%; }
     td.num { text-align: left; }
     .original { display: inline; margin-left: 5px; }
+
+    .inbox { grid-template-columns: minmax(0, 1fr); }
+    .inbox.reading .chats, .inbox:not(.reading) .talk { display: none; }
+    .chats { border-right: 0; }
+    .chats h1, .chat, .trouble, .talk-head, .log, .composer { padding-left: 16px; padding-right: 16px; }
+    #more-chats { margin-left: 16px; }
+    .back { display: inline-block; }
+    .message { max-width: 88%; }
+  }
+  @media (max-width: 480px) {
+    .who { display: none; }
+  }
+  @media (pointer: coarse) {
+    .hint { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Contest list</h1>
-    <p class="rule">Never enter a contest that has a red <strong>DO NOT PARTICIPATE</strong> tag. A contest gets the tag when its prize is under ₹1000, or when it is not guaranteed.</p>
-    <p class="status" id="status" role="status">Loading the live contest list…</p>
-    <noscript><p class="status failed">This page needs JavaScript to load the contests. An empty page does not mean there are no contests.</p></noscript>
-  </header>
+<header class="bar">
+  <div class="bar-in">
+    <nav aria-label="Pages">
+      <a href="#contests">Contests</a>
+      <a href="#messages">Messages <span class="badge" id="unread" hidden></span></a>
+    </nav>
+    <p class="account" id="account"><a href="#sign-in">Sign in</a></p>
+  </div>
+</header>
+<p class="notice" id="notice" role="alert" hidden></p>
 
-  <main id="lists" hidden>
+<main class="wrap" id="contests-view">
+  <h1 tabindex="-1">Contest list</h1>
+  <p class="rule">Never enter a contest that has a red <strong>DO NOT PARTICIPATE</strong> tag. A contest gets the tag when its prize is under ₹1000, or when it is not guaranteed.</p>
+  <p class="status" id="status" role="status">Loading the live contest list…</p>
+  <noscript><p class="status failed">This page needs JavaScript to load the contests. An empty page does not mean there are no contests.</p></noscript>
+
+  <div id="lists" hidden>
     <section id="open">
       <h2></h2>
       <p class="note">Newest first. Each one is guaranteed and has a prize of ₹1000 or more. This page does not check whether a winner has already been chosen, so look for that on the contest page.</p>
@@ -104,56 +236,275 @@
         <tbody></tbody>
       </table>
     </section>
-  </main>
+  </div>
 
   <footer>
-    <p>Prizes in other currencies are converted to Indian rupees with Freelancer.com's own exchange rates. The contests come from Freelancer.com's public list. This page is not run by Freelancer.com.</p>
+    <p>The contests come from Freelancer.com. Prizes in other currencies are converted to Indian rupees with Freelancer.com's own exchange rates. This page is not run by Freelancer.com.</p>
   </footer>
-</div>
+</main>
+
+<main id="messages-view" hidden>
+  <div class="wrap" id="messages-out">
+    <h1 tabindex="-1">Messages</h1>
+    <p class="lead">Sign in to read and answer your Freelancer.com messages on this page.</p>
+    <p><a class="button" href="#sign-in">Sign in</a></p>
+    <p>If this browser is already signed in to Freelancer.com, you can <a href="https://www.freelancer.com/messages">open your messages there</a> instead.</p>
+  </div>
+  <div class="inbox" id="inbox" hidden>
+    <section class="chats" aria-label="Chats">
+      <h1 tabindex="-1">Messages</h1>
+      <p class="trouble" id="chats-status" role="status"></p>
+      <ul id="chat-list"></ul>
+      <button class="plain" id="more-chats" type="button" hidden>Show older chats</button>
+    </section>
+    <section class="talk" aria-label="Open chat">
+      <p class="empty" id="talk-empty">Choose a chat to read it.</p>
+      <div class="talk-open" id="talk-open" hidden>
+        <div class="talk-head">
+          <a class="back" href="#messages">Back to all chats</a>
+          <h2 id="talk-name" tabindex="-1"></h2>
+          <p id="talk-about"></p>
+        </div>
+        <div class="log" id="log" role="region" aria-labelledby="talk-name" tabindex="0">
+          <button class="plain" id="older" type="button" hidden>Show older messages</button>
+          <ol id="talk-list"></ol>
+        </div>
+        <p class="trouble" id="talk-status" role="status"></p>
+        <form class="composer" id="composer" method="post">
+          <label class="unseen" for="reply">Your message</label>
+          <div class="field">
+            <textarea id="reply" rows="2" placeholder="Write a message"></textarea>
+            <button class="button" id="send">Send</button>
+          </div>
+          <p class="error" id="send-error" role="alert"></p>
+          <p class="hint">Enter sends. Shift + Enter starts a new line.</p>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main class="wrap" id="sign-in-view" hidden>
+  <h1 tabindex="-1">Sign in</h1>
+  <p class="lead">Signing in is optional. The contest list works without it. Once you are signed in, this page also shows your messages, the contests that only members can see, and a mark on each contest you have already entered.</p>
+  <ol class="steps">
+    <li>Open <a href="https://accounts.freelancer.com/settings/develop" target="_blank" rel="noopener">Develop with Freelancer.com</a> and sign in there as usual. Freelancer.com may ask you to verify your email and payment method first.</li>
+    <li>Make a personal access token and copy it. If you are asked what the token may do, choose viewing your profile information, and sending and reading messages.</li>
+    <li>Paste it here. You are signed in as soon as you paste it.</li>
+  </ol>
+  <form class="token-form" id="token-form" method="post">
+    <label for="token">Access token</label>
+    <div class="field">
+      <input id="token" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="token-error token-warning">
+      <button class="button" id="token-button">Sign in</button>
+    </div>
+    <p class="error" id="token-error" role="alert"></p>
+    <p id="token-warning"><strong>Never type your Freelancer.com password here.</strong> This page is not run by Freelancer.com.</p>
+  </form>
+  <h2>About your token</h2>
+  <ul class="facts">
+    <li>It goes straight from this browser to Freelancer.com. This page keeps it only until you close this tab or sign out.</li>
+    <li>Anyone who has it can use your account, so do not share it. It stops working after 30 days.</li>
+    <li>Freelancer.com allows one active token per account. If another app already uses yours, paste that one instead of making a new one.</li>
+    <li>AI assistants should use the contest list without signing in.</li>
+  </ul>
+</main>
 
 <script>
 (() => {
   // Change this number to move the limit. A prize of exactly this amount is allowed.
   const MIN_PRIZE_INR = 1000;
   const REFRESH_MS = 5 * 60 * 1000;
+  const CHAT_REFRESH_MS = 20 * 1000;
 
   const SITE = 'https://www.freelancer.com/';
   const API = SITE + 'api/';
   const PAGE_SIZE = 50;
 
-  const statusLine = document.getElementById('status');
-  const lists = document.getElementById('lists');
-  let current = null;   // the last list that loaded completely
-  let loading = false;
+  /* ---------- Small helpers ---------- */
 
+  const $ = id => document.getElementById(id);
   const pause = ms => new Promise(done => setTimeout(done, ms));
-  const clock = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-  async function getResult(path) {
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function linkTo(url, text, className) {
+    const link = el('a', className, text);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+
+  function freelancerUrl(path, fallback) {
+    const url = new URL(path || fallback, SITE);
+    return url.origin + '/' === SITE ? url.href : SITE + fallback;
+  }
+
+  // Loads can overlap. Only the newest one of each kind may change the page.
+  function series() {
+    let count = 0;
+    return () => {
+      const mine = ++count;
+      return () => mine === count;
+    };
+  }
+
+  // Lets a part of the page skip a redraw when nothing changed, so focus, selection and scrolling stay put.
+  function sameAsDrawn(part, content) {
+    const now = JSON.stringify(content);
+    if (part.drawn === now) return true;
+    part.drawn = now;
+    return false;
+  }
+
+  const clock = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const daysAgo = ms => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / 86400000);
+
+  function dateText(ms, options) {
+    const year = new Date(ms).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+    return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...year, ...options });
+  }
+  const dayName = ms => ['Today', 'Yesterday'][daysAgo(ms)] || dateText(ms, { weekday: 'short' });
+  const shortDate = ms => [clock(ms), 'Yesterday'][daysAgo(ms)] || dateText(ms);
+
+  /* ---------- Freelancer.com ---------- */
+
+  async function api(path, { key = null, method = 'GET', body } = {}) {
+    // A failed read is tried again. Anything that changes the account is sent only once.
+    const tries = method === 'GET' ? 3 : 1;
     for (let attempt = 1; ; attempt++) {
       try {
-        const response = await fetch(API + path, { credentials: 'omit', cache: 'no-store' });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const body = await response.json();
-        if (body.status !== 'success') throw new Error(body.message || 'unexpected answer');
-        return body.result;
+        const response = await fetch(API + path, {
+          method, body, credentials: 'omit', cache: 'no-store',
+          headers: key ? { 'Freelancer-OAuth-V1': key } : {},
+        });
+        const answer = await response.json().catch(() => ({}));
+        if (response.ok && answer.status === 'success') return answer.result;
+        throw Object.assign(new Error(answer.message || `HTTP ${response.status}`), { status: response.status });
       } catch (error) {
-        if (attempt === 3) throw error;
+        if (attempt >= tries || isRefusal(error)) throw error;
         await pause(700 * attempt);
       }
     }
   }
 
-  const contestPage = offset => getResult(
-    `contests/0.1/contests/active/?limit=${PAGE_SIZE}&offset=${offset}` +
-    '&entry_counts=true&sort_field=time_updated&compact=true'
-  );
+  const isRefusal = error => error.status >= 400 && error.status < 500;
+  const isSignInProblem = error => error.status === 401 || error.status === 403;
+
+  /* ---------- Signing in ---------- */
+
+  const TOKEN_KEY = 'contest-list-token';
+  const SIGNED_OUT = 'You have been signed out, because Freelancer.com no longer accepts your token. Sign in again with a new one.';
+
+  const accountBox = $('account');
+  const tokenBox = $('token');
+  const tokenButton = $('token-button');
+  let token = null;     // the signed-in person's access token
+  let account = null;   // { id, name }, once Freelancer.com has accepted the token
+  let signingIn = false;
+
+  function keepToken(value) {
+    token = value;
+    // sessionStorage belongs to this tab and is emptied when the tab closes.
+    try {
+      if (value) sessionStorage.setItem(TOKEN_KEY, value);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch { /* Storage is switched off, so the sign-in lasts until the page is reloaded. */ }
+  }
+
+  function savedToken() {
+    try { return sessionStorage.getItem(TOKEN_KEY); } catch { return null; }
+  }
+
+  async function whoAmI(key) {
+    const me = await api('users/0.1/self?compact=true', { key });
+    return { id: me.id, name: me.username || me.public_name || 'Signed in' };
+  }
+
+  async function signIn(event) {
+    event.preventDefault();
+    if (signingIn) return;
+    const value = tokenBox.value.trim();
+    if (!/^[\x21-\x7e]+$/.test(value)) {
+      $('token-error').textContent = 'An access token has no spaces or special letters. Copy it from Freelancer.com again.';
+      return;
+    }
+    signingIn = true;
+    tokenButton.disabled = true;
+    tokenButton.textContent = 'Signing in…';
+    $('token-error').textContent = '';
+    try {
+      account = await whoAmI(value);
+      keepToken(value);
+      tokenBox.value = '';
+      notify('');
+      drawAccount();
+      location.hash = returnTo;
+      refresh();
+      loadThreads();
+    } catch (error) {
+      $('token-error').textContent = isSignInProblem(error)
+        ? 'Freelancer.com did not accept this token. Check that you copied all of it, that it is less than 30 days old, and that it may view your profile information.'
+        : 'Freelancer.com could not be reached. Check your connection and try again.';
+      tokenBox.select();
+    } finally {
+      signingIn = false;
+      tokenButton.disabled = false;
+      tokenButton.textContent = 'Sign in';
+    }
+  }
+
+  function signOut(reason = '') {
+    keepToken(null);
+    account = null;
+    forgetContests();
+    forgetMessages();
+    notify(reason);
+    drawAccount();
+    route();
+    refresh();
+  }
+
+  function notify(text) {
+    $('notice').textContent = text;
+    $('notice').hidden = !text;
+  }
+
+  function drawAccount() {
+    if (sameAsDrawn(accountBox, [Boolean(token), account && account.name])) return;
+    if (!token) {
+      const link = el('a', '', 'Sign in');
+      link.href = '#sign-in';
+      accountBox.replaceChildren(link);
+      return;
+    }
+    const button = el('button', 'plain', 'Sign out');
+    button.type = 'button';
+    button.addEventListener('click', () => signOut());
+    accountBox.replaceChildren(el('span', 'who', account ? account.name : 'Signing in…'), button);
+  }
+
+  /* ---------- Contests ---------- */
+
+  const statusLine = $('status');
+  const lists = $('lists');
+  const startList = series();
+  let current = null;   // the last list that loaded completely
+  let loading = false;
 
   async function fetchContests() {
-    const [money, first] = await Promise.all([
-      getResult('projects/0.1/currencies?compact=true'),
-      contestPage(0),
-    ]);
+    const key = account ? token : null;
+    const contestPage = offset => api(
+      `contests/0.1/contests/active/?limit=${PAGE_SIZE}&offset=${offset}` +
+      '&entry_counts=true&sort_field=time_updated&compact=true', { key }
+    );
+    const [money, first] = await Promise.all([api('projects/0.1/currencies?compact=true'), contestPage(0)]);
     const rates = Object.fromEntries(money.currencies.map(c => [c.code, c.exchange_rate]));
     if (!(rates.INR > 0)) throw new Error('no rupee exchange rate');
 
@@ -161,16 +512,51 @@
     for (let at = PAGE_SIZE; at < first.total_count; at += PAGE_SIZE) offsets.push(at);
     const pages = [first, ...await Promise.all(offsets.map(contestPage))];
 
-    // Contests can move between pages while loading, so keep one copy of each.
+    // A contest can appear on two pages, so keep one copy of each.
     const byId = new Map();
     for (const page of pages) for (const contest of page.contests) byId.set(contest.id, contest);
+    const mine = key ? await fetchMyEntries([...byId.keys()], account.id, key) : { counts: new Map(), note: '' };
     const contests = [...byId.values()]
-      .map(contest => check(contest, rates))
+      .map(contest => check(contest, rates, mine.counts.get(contest.id)))
       .sort((a, b) => b.posted - a.posted);
-    return { contests, hidden: Math.max(0, first.total_count - contests.length), loadedAt: Date.now() };
+    return {
+      contests, member: Boolean(key), entriesNote: mine.note,
+      hidden: Math.max(0, first.total_count - contests.length), loadedAt: Date.now(),
+    };
   }
 
-  function check(contest, rates) {
+  // Counts the signed-in person's entries in each contest.
+  async function fetchMyEntries(contestIds, me, key) {
+    const load = async withKey => {
+      const counts = new Map();
+      for (let at = 0; at < contestIds.length; at += 100) {
+        const wanted = contestIds.slice(at, at + 100).map(id => `contests[]=${id}`).join('&');
+        for (let offset = 0; ; offset += 500) {
+          const { entries } = await api(`contests/0.1/entries?${wanted}&entrants[]=${me}&limit=500&offset=${offset}&compact=true`, { key: withKey });
+          for (const entry of entries) {
+            const active = !/withdrawn|eliminated/.test(entry.status);
+            counts.set(entry.contest_id, (counts.get(entry.contest_id) || 0) + (active ? 1 : 0));
+          }
+          if (entries.length < 500) break;
+        }
+      }
+      return counts;
+    };
+    try {
+      return { counts: await load(key), note: '' };
+    } catch (error) {
+      if (isSignInProblem(error)) {
+        // This token may not read entries. Most entries are public, so mark those.
+        try {
+          return { counts: await load(null), note: ' Entries you made in sealed or private contests may not be marked.' };
+        } catch { /* The note below covers this too. */ }
+      }
+      console.error('Contest list, own entries:', error);
+      return { counts: new Map(), note: ' Your own entries could not be loaded, so none are marked.' };
+    }
+  }
+
+  function check(contest, rates, myEntries) {
     const code = contest.currency.code;
     // Rupee prizes are used as they are, so an exact ₹1000 prize never drops below the limit.
     const inr = code === 'INR'
@@ -187,7 +573,7 @@
       id: contest.id,
       title: (contest.title || '').trim() || `Contest ${contest.id}`,
       url: contestUrl(contest),
-      inr, guaranteed, reasons,
+      inr, guaranteed, reasons, myEntries,
       converted: code !== 'INR',
       original: `${contest.currency.sign}${contest.prize.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${code}`,
       entries: contest.entry_count,
@@ -196,10 +582,8 @@
     };
   }
 
-  function contestUrl(contest) {
-    const url = new URL(contest.seo_url_new || contest.seo_url || `contest/${contest.id}`, SITE);
-    return url.origin + '/' === SITE ? url.href : `${SITE}contest/${contest.id}`;
-  }
+  const contestUrl = contest => freelancerUrl(contest.seo_url_new || contest.seo_url, `contest/${contest.id}`);
+  const countText = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
   function timeLeft(ends) {
     const minutes = Math.floor((ends - Date.now()) / 60000);
@@ -207,19 +591,12 @@
     if (minutes < 1) return 'Closing now';
     const days = Math.floor(minutes / 1440);
     const hours = Math.floor(minutes % 1440 / 60);
-    if (days) return `${days} ${days === 1 ? 'day' : 'days'}${hours ? ` ${hours} h` : ''} left`;
+    if (days) return `${countText(days, 'day', 'days')}${hours ? ` ${hours} h` : ''} left`;
     if (hours) return `${hours} h ${minutes % 60} min left`;
     return `${minutes} min left`;
   }
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  }
-
-  function row(contest) {
+  function contestRow(contest) {
     const tr = el('tr');
     tr.dataset.contest = contest.id;
 
@@ -233,6 +610,11 @@
       name.append(link);
     }
     name.append(el('span', 'id', `Contest ${contest.id}`));
+    if (contest.myEntries !== undefined) {
+      name.append(el('span', 'entered', contest.myEntries
+        ? `You entered: ${countText(contest.myEntries, 'active entry', 'active entries')}`
+        : 'You entered, but you have no active entry now'));
+    }
 
     const prize = el('td', 'num');
     // Round converted prizes down, so ₹999.60 never shows as ₹1,000 beside an "under ₹1000" tag.
@@ -245,7 +627,7 @@
     const guarantee = el('td');
     guarantee.append(contest.guaranteed ? el('span', 'yes', 'Guaranteed') : el('span', 'no', 'Not guaranteed'));
 
-    const entries = el('td', 'num', `${contest.entries} ${contest.entries === 1 ? 'entry' : 'entries'}`);
+    const entries = el('td', 'num', countText(contest.entries, 'entry', 'entries'));
 
     const ends = el('td', 'num');
     const time = el('time', '', timeLeft(contest.ends));
@@ -257,13 +639,13 @@
   }
 
   function fill(id, heading, contests) {
-    const section = document.getElementById(id);
+    const section = $(id);
     section.querySelector('h2').textContent = `${heading} (${contests.length})`;
-    section.querySelector('tbody').replaceChildren(...contests.map(row));
+    section.querySelector('tbody').replaceChildren(...contests.map(contestRow));
     section.querySelector('table').hidden = contests.length === 0;
   }
 
-  function show() {
+  function drawContests() {
     fill('open', 'Passes both checks', current.contests.filter(c => !c.reasons.length));
     fill('blocked', 'Do not participate', current.contests.filter(c => c.reasons.length));
     lists.hidden = false;
@@ -274,41 +656,473 @@
     statusLine.classList.toggle('failed', Boolean(failed));
   }
 
+  function listStatus() {
+    const { hidden, member, entriesNote, loadedAt } = current;
+    const more = hidden === 1 ? '1 more contest is' : `${hidden} more contests are`;
+    let text = `Live list, updated at ${clock(loadedAt)}.`;
+    if (hidden && member) text += ` ${more} hidden by Freelancer.com.`;
+    else if (hidden) text += ` ${more} only shown to signed-in members, so ${hidden === 1 ? 'it is' : 'they are'} not listed here.`;
+    else if (member) text += ' It includes the contests that only members can see.';
+    return text + entriesNote;
+  }
+
   async function refresh() {
-    if (loading) return;
+    const isNewest = startList();
     loading = true;
     try {
-      current = await fetchContests();
-      show();
-      const hidden = current.hidden === 0 ? ''
-        : current.hidden === 1 ? ' 1 more contest is only shown to signed-in members, so it is not listed here.'
-        : ` ${current.hidden} more contests are only shown to signed-in members, so they are not listed here.`;
-      report(`Live list, updated at ${clock(current.loadedAt)}.${hidden}`);
+      if (token) await confirmSignIn(isNewest);
+      if (!isNewest()) return;
+      const list = await fetchContests();
+      if (!isNewest()) return;
+      current = list;
+      drawContests();
+      report(listStatus());
     } catch (error) {
+      if (!isNewest()) return;
       if (current) {
-        show();
+        drawContests();
         report(`Could not refresh the list. These contests are from ${clock(current.loadedAt)}, so check each one on Freelancer.com. Reload the page to try again.`, true);
       } else {
         report('The contest list did not load. This does not mean there are no contests. Reload the page to try again.', true);
       }
       console.error('Contest list:', error);
     } finally {
-      loading = false;
+      if (isNewest()) loading = false;
     }
+  }
+
+  // Freelancer.com quietly shows the public list for an expired token, so ask about the token itself first.
+  async function confirmSignIn(isNewest) {
+    try {
+      const me = await whoAmI(token);
+      if (!isNewest()) return;
+      const restored = !account;
+      account = me;
+      drawAccount();
+      if (restored) {
+        route();
+        loadThreads();
+      }
+    } catch (error) {
+      if (!isNewest()) return;
+      if (isSignInProblem(error)) signOut(SIGNED_OUT);
+      else console.error('Contest list, sign-in check:', error);   // The list still loads, and the next minute tries again.
+    }
+  }
+
+  function forgetContests() {
+    startList();
+    current = null;
+    lists.hidden = true;
+    for (const body of lists.querySelectorAll('tbody')) body.replaceChildren();
+    report('Loading the live contest list…');
+  }
+
+  /* ---------- Messages ---------- */
+
+  const chatList = $('chat-list');
+  const talkList = $('talk-list');
+  const log = $('log');
+  const reply = $('reply');
+  const sendButton = $('send');
+  const startThreads = series();
+  const startTalk = series();
+  const inbox = {};
+  const talk = {};
+  const drafts = new Map();
+  let sending = false;
+
+  function forgetMessages() {
+    startThreads();
+    startTalk();
+    Object.assign(inbox, { threads: [], users: {}, contexts: {}, unread: 0, limit: PAGE_SIZE, loadedAt: 0, drawn: '' });
+    Object.assign(talk, { id: null, messages: [], limit: PAGE_SIZE, drawn: '', head: {} });
+    drafts.clear();
+    reply.value = '';
+    for (const node of [chatList, talkList, $('talk-name'), $('talk-about')]) node.replaceChildren();
+    for (const id of ['chats-status', 'talk-status']) say(id, '');
+    $('send-error').textContent = '';
+    $('more-chats').hidden = true;
+    $('older').hidden = true;
+    drawUnread();
+  }
+
+  function say(id, text, failed) {
+    $(id).textContent = text;
+    $(id).classList.toggle('failed', Boolean(failed));
+  }
+
+  function drawUnread() {
+    $('unread').textContent = inbox.unread;
+    $('unread').hidden = !inbox.unread;
+  }
+
+  // Explains a failed load. Returns nothing when the sign-in itself has ended, because signing out shows its own notice.
+  async function explain(error, denied, offline) {
+    console.error('Messages:', error);
+    if (!isSignInProblem(error)) return offline;
+    try {
+      await whoAmI(token);
+      return denied;
+    } catch (again) {
+      if (!isSignInProblem(again)) return offline;
+      signOut(SIGNED_OUT);
+      return '';
+    }
+  }
+
+  async function loadThreads() {
+    if (!account) return;
+    const isNewest = startThreads();
+    if (!inbox.loadedAt) say('chats-status', 'Loading your chats…');
+    try {
+      const result = await api(
+        `messages/0.1/threads/?limit=${inbox.limit}&offset=0&last_message=true&unread_count=true` +
+        '&unread_thread_count=true&user_details=true&context_details=true&compact=true', { key: token }
+      );
+      if (!isNewest()) return;
+      inbox.threads = result.threads.map(item => ({
+        id: item.id,
+        members: item.thread.members || [],
+        context: item.thread.context || {},
+        last: item.thread.message || null,
+        unread: item.is_read ? 0 : Math.max(1, item.message_unread_count || 0),
+        updated: item.time_updated * 1000,
+      })).sort((a, b) => b.updated - a.updated);
+      inbox.users = result.users || {};
+      inbox.contexts = result.context_details || {};
+      inbox.unread = result.unread_thread_count ?? inbox.threads.filter(thread => thread.unread).length;
+      inbox.loadedAt = Date.now();
+      say('chats-status', inbox.threads.length ? '' : 'You have no chats yet.');
+      $('more-chats').hidden = result.threads.length < inbox.limit;
+      drawThreads();
+      drawUnread();
+      if (talk.id) {
+        drawTalkHead();
+        const open = inbox.threads.find(thread => thread.id === talk.id);
+        if (open && open.unread) loadTalk();
+      }
+    } catch (error) {
+      if (!isNewest()) return;
+      const text = await explain(error,
+        'This token may not open your messages. Make a new one that may send and read messages, then sign in with it.',
+        inbox.loadedAt ? `Could not refresh your chats. These are from ${clock(inbox.loadedAt)}.` : 'Your chats did not load. The page tries again every minute.');
+      if (isNewest() && text) say('chats-status', text, true);
+    }
+  }
+
+  const nameOf = user => user.public_name || user.display_name || user.username || 'Unknown member';
+
+  function describe(thread) {
+    const people = thread.members.filter(id => id !== account.id).map(id => inbox.users[id]).filter(Boolean);
+    const { type, id } = thread.context;
+    const found = (inbox.contexts[`${type}s`] || {})[id];
+    let subject = '';
+    let url = '';
+    if (type === 'contest') {
+      subject = found ? found.title : `Contest ${id}`;
+      url = contestUrl(found || { id });
+    } else if (type === 'project') {
+      subject = found ? found.title : `Project ${id}`;
+      if (found && found.seo_url) url = freelancerUrl(`projects/${found.seo_url}`, `projects/${id}`);
+    } else if (String(type).startsWith('support')) {
+      subject = 'Freelancer.com support';
+    }
+    return {
+      name: people.map(nameOf).join(', ') || 'Freelancer.com',
+      username: people.length === 1 ? people[0].username || '' : '',
+      subject, url,
+    };
+  }
+
+  function preview(message) {
+    if (!message) return '';
+    const file = (message.attachments || [])[0];
+    const text = (message.message || '').replace(/\s+/g, ' ').trim() || (file ? file.filename : '');
+    return (message.from_user === account.id ? 'You: ' : '') + text;
+  }
+
+  function drawThreads() {
+    const chats = inbox.threads.map(thread => ({
+      id: thread.id, unread: thread.unread, date: shortDate(thread.updated), last: preview(thread.last), ...describe(thread),
+    }));
+    if (sameAsDrawn(inbox, [talk.id, chats])) return;
+    const focused = chatList.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
+    chatList.replaceChildren(...chats.map(chatRow));
+    if (focused) chatList.querySelector(`a[href="${focused}"]`)?.focus({ preventScroll: true });
+  }
+
+  function chatRow(chat) {
+    const link = el('a', chat.unread ? 'chat unread' : 'chat');
+    link.href = `#messages/${chat.id}`;
+    if (chat.id === talk.id) link.setAttribute('aria-current', 'true');
+    const face = el('span', 'face', (chat.name.match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase());
+    face.setAttribute('aria-hidden', 'true');
+    const words = el('span', 'words');
+    words.append(el('span', 'name', chat.name), el('span', 'subject', chat.subject), el('span', 'last', chat.last));
+    const side = el('span', 'side', chat.date);
+    if (chat.unread) {
+      const badge = el('span', 'badge', String(chat.unread));
+      badge.append(el('span', 'unseen', ' unread'));
+      side.append(badge);
+    }
+    link.append(face, words, side);
+    const item = el('li');
+    item.append(link);
+    return item;
+  }
+
+  function openTalk(id) {
+    if (talk.id !== id) {
+      Object.assign(talk, { id, messages: [], limit: PAGE_SIZE, drawn: '', head: {} });
+      talkList.replaceChildren();
+      $('older').hidden = true;
+      reply.value = drafts.get(id) || '';
+      $('send-error').textContent = '';
+      say('talk-status', 'Loading this chat…');
+    }
+    $('talk-empty').hidden = true;
+    $('talk-open').hidden = false;
+    drawThreads();
+    drawTalkHead();
+    loadTalk();
+  }
+
+  function closeTalk() {
+    startTalk();
+    Object.assign(talk, { id: null, messages: [], drawn: '', head: {} });
+    talkList.replaceChildren();
+    $('talk-open').hidden = true;
+    $('talk-empty').hidden = false;
+    drawThreads();
+  }
+
+  function drawTalkHead() {
+    const thread = inbox.threads.find(item => item.id === talk.id);
+    const chat = thread ? describe(thread) : { name: 'Chat', username: '', subject: '', url: '' };
+    if (sameAsDrawn(talk.head, chat)) return;
+    $('talk-name').replaceChildren(chat.name);
+    if (chat.username && chat.username !== chat.name) $('talk-name').append(' ', el('span', '', `@${chat.username}`));
+    const parts = [];
+    if (chat.subject) parts.push(chat.url ? linkTo(chat.url, chat.subject) : chat.subject, ' · ');
+    parts.push(linkTo(`${SITE}messages/thread/${talk.id}`, 'Open on Freelancer.com'));
+    $('talk-about').replaceChildren(...parts);
+  }
+
+  async function loadTalk({ toEnd = false, keepPlace = false } = {}) {
+    const id = talk.id;
+    if (!account || !id) return;
+    const isNewest = startTalk();
+    try {
+      const result = await api(`messages/0.1/messages/?threads[]=${id}&limit=${talk.limit}&offset=0&compact=true`, { key: token });
+      if (!isNewest()) return;
+      talk.messages = [...result.messages].sort((a, b) => a.time_created - b.time_created || a.id - b.id);
+      $('older').hidden = result.messages.length < talk.limit;
+      drawTalk({ toEnd, keepPlace });
+      say('talk-status', talk.messages.length ? '' : 'There are no messages in this chat.');
+      markRead(id);
+    } catch (error) {
+      if (!isNewest()) return;
+      const text = await explain(error,
+        'This chat could not be opened here. Try it on Freelancer.com.',
+        talk.messages.length ? 'Could not refresh this chat. The page tries again every 20 seconds.' : 'This chat did not load. The page tries again every 20 seconds.');
+      if (isNewest() && text) say('talk-status', text, true);
+    }
+  }
+
+  function drawTalk({ toEnd, keepPlace }) {
+    const firstTime = !talk.drawn;
+    const content = [daysAgo(0), talk.messages.map(m => [m.id, m.message, (m.attachments || []).map(file => file.filename)])];
+    if (sameAsDrawn(talk, content)) return;
+    const fromEnd = log.scrollHeight - log.scrollTop;
+    const atEnd = fromEnd - log.clientHeight < 80;
+
+    const thread = inbox.threads.find(item => item.id === talk.id);
+    const isGroup = Boolean(thread && thread.members.length > 2);
+    const items = [];
+    let day = null;
+    for (const message of talk.messages) {
+      const sent = message.time_created * 1000;
+      if (dayName(sent) !== day) items.push(el('li', 'day', day = dayName(sent)));
+      items.push(messageItem(message, sent, isGroup));
+    }
+    talkList.replaceChildren(...items);
+
+    if (firstTime || atEnd || toEnd) log.scrollTop = log.scrollHeight;
+    else if (keepPlace) log.scrollTop = log.scrollHeight - fromEnd;   // older messages were added above
+  }
+
+  function messageItem(message, sent, isGroup) {
+    const own = message.from_user === account.id;
+    const item = el('li', own ? 'message own' : 'message');
+    const sender = inbox.users[message.from_user];
+    if (own || !isGroup) item.append(el('span', 'unseen', own ? 'You:' : `${sender ? nameOf(sender) : 'They'}:`));
+    else item.append(el('span', 'sender', sender ? nameOf(sender) : 'Unknown member'));
+    const bubble = el('div', 'bubble');
+    bubble.append(...withLinks(message.message || ''));
+    for (const file of message.attachments || []) bubble.append(fileButton(message, file));
+    if (!bubble.hasChildNodes()) bubble.append('This message can only be shown on Freelancer.com.');
+    const time = el('time', 'when', clock(sent));
+    time.dateTime = new Date(sent).toISOString();
+    item.append(bubble, time);
+    return item;
+  }
+
+  // Turns web addresses into links. Everything else stays plain text.
+  function withLinks(text) {
+    const parts = [];
+    let at = 0;
+    for (const match of text.matchAll(/https?:\/\/[^\s<>"]+/gi)) {
+      const address = match[0].replace(/[.,;:!?)\]}'"]+$/, '');
+      parts.push(text.slice(at, match.index), linkTo(address, address));
+      at = match.index + address.length;
+    }
+    parts.push(text.slice(at));
+    return parts.filter(part => part !== '');
+  }
+
+  function fileButton(message, file) {
+    const button = el('button', 'plain', file.filename);
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      // The tab is opened before the address is known, because browsers block tabs that open later.
+      const tab = window.open('', '_blank');
+      if (tab) tab.opener = null;
+      try {
+        const path = `messages/0.1/messages/${message.id}/attachments/${encodeURIComponent(file.filename)}`;
+        const address = new URL((await api(path, { key: token })).download_url);
+        if (address.protocol !== 'https:') throw new Error('unexpected file address');
+        (tab || window).location.assign(address.href);
+      } catch (error) {
+        if (tab) tab.close();
+        console.error('Messages, file:', error);
+        say('talk-status', `Could not open ${file.filename}. Try it on Freelancer.com.`, true);
+      }
+    });
+    return button;
+  }
+
+  async function markRead(id) {
+    const thread = inbox.threads.find(item => item.id === id);
+    if (!thread || !thread.unread || document.hidden) return;
+    const body = new FormData();
+    body.append('threads[]', id);
+    body.append('action', 'read');
+    try {
+      await api('messages/0.1/threads/', { key: token, method: 'PUT', body });
+      if (!account || !thread.unread) return;
+      thread.unread = 0;
+      inbox.unread = Math.max(0, inbox.unread - 1);
+      drawThreads();
+      drawUnread();
+    } catch (error) {
+      console.error('Messages, mark as read:', error);   // The chat simply stays marked as unread.
+    }
+  }
+
+  async function send(event) {
+    event.preventDefault();
+    const id = talk.id;
+    const text = reply.value.trim();
+    if (!id || !text || sending) return;
+    sending = true;
+    sendButton.disabled = true;
+    sendButton.textContent = 'Sending…';
+    $('send-error').textContent = '';
+    let trouble = '';
+    try {
+      await api(`messages/0.1/threads/${id}/messages/`, { key: token, method: 'POST', body: new URLSearchParams({ message: text }) });
+      if ((drafts.get(id) || '').trim() === text) drafts.delete(id);
+      if (talk.id === id && reply.value.trim() === text) reply.value = '';
+    } catch (error) {
+      trouble = isRefusal(error)
+        ? `Not sent. Freelancer.com answered: ${error.message}`
+        : 'The connection failed, so this message may or may not have been sent. Check the chat before you send it again.';
+    } finally {
+      sending = false;
+      sendButton.disabled = false;
+      sendButton.textContent = 'Send';
+    }
+    if (talk.id === id) {
+      $('send-error').textContent = trouble;
+      loadTalk({ toEnd: true });
+    }
+    loadThreads();
+  }
+
+  function drawMessages(id) {
+    $('messages-out').hidden = Boolean(token);
+    $('inbox').hidden = !token;
+    $('inbox').classList.toggle('reading', Boolean(id));
+    if (!account) return;   // confirmSignIn() comes back here once the account is known
+    if (id) openTalk(id);
+    else closeTalk();
+  }
+
+  /* ---------- Moving between the pages ---------- */
+
+  const views = { contests: $('contests-view'), messages: $('messages-view'), 'sign-in': $('sign-in-view') };
+  const titles = { contests: 'Contest list', messages: 'Messages – Contest list', 'sign-in': 'Sign in – Contest list' };
+  let returnTo = '#contests';
+
+  function route(event) {
+    const [name, id] = location.hash.slice(1).split('/');
+    const view = Object.hasOwn(views, name) ? name : 'contests';
+    if (view === 'sign-in' && account) {
+      location.replace(returnTo);
+      return;
+    }
+    if (view !== 'sign-in') returnTo = location.hash || '#contests';
+    for (const key of Object.keys(views)) views[key].hidden = key !== view;
+    for (const link of document.querySelectorAll('.bar nav a')) {
+      if (link.hash === `#${view}`) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    document.title = titles[view];
+    if (view === 'messages') drawMessages(Number(id) || null);
+    if (!event) return;
+    scrollTo(0, 0);
+    const heading = [...views[view].querySelectorAll('h1, h2[tabindex]')].find(node => node.offsetParent);
+    // On a wide screen the chat list stays visible, so focus stays on the chat that was clicked.
+    if (heading && !chatList.contains(document.activeElement)) heading.focus({ preventScroll: true });
   }
 
   function tick() {
-    if (!current || Date.now() - current.loadedAt >= REFRESH_MS) {
-      refresh();
-      return;
-    }
+    if (!loading && (!current || (token && !account) || Date.now() - current.loadedAt >= REFRESH_MS)) refresh();
     // Between refreshes only the "time left" text changes. The rows stay in place, so a click never lands on a replaced link.
-    for (const time of lists.querySelectorAll('time')) time.textContent = timeLeft(Date.parse(time.dateTime));
+    else for (const time of lists.querySelectorAll('time')) time.textContent = timeLeft(Date.parse(time.dateTime));
+    if (!document.hidden) loadThreads();
   }
 
-  refresh();
-  setInterval(tick, 60000);
+  $('token-form').addEventListener('submit', signIn);
+  tokenBox.addEventListener('paste', event => {
+    event.preventDefault();
+    tokenBox.value = event.clipboardData.getData('text').trim();
+    $('token-form').requestSubmit();
+  });
+  $('composer').addEventListener('submit', send);
+  reply.addEventListener('input', () => {
+    drafts.set(talk.id, reply.value);
+    $('send-error').textContent = '';
+  });
+  reply.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || matchMedia('(pointer: coarse)').matches) return;
+    event.preventDefault();
+    $('composer').requestSubmit();
+  });
+  $('more-chats').addEventListener('click', () => { inbox.limit += PAGE_SIZE; loadThreads(); });
+  $('older').addEventListener('click', () => { talk.limit += PAGE_SIZE; loadTalk({ keepPlace: true }); });
+
+  addEventListener('hashchange', route);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  setInterval(tick, 60000);
+  setInterval(() => { if (talk.id && !document.hidden && !views.messages.hidden) loadTalk(); }, CHAT_REFRESH_MS);
+
+  forgetMessages();
+  token = savedToken();
+  drawAccount();
+  route();
+  refresh();
 })();
 </script>
 </body>
